@@ -1,0 +1,11 @@
+<span class="hljs-title function_">nat</span> <span class="hljs-operator">=</span> <span class="hljs-number">42</span>
+<span class="hljs-title function_">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">+42</span>
+<span class="hljs-title function_">negative</span> <span class="hljs-operator">=</span> <span class="hljs-number">-7</span>
+<span class="hljs-title function_">float</span> <span class="hljs-operator">=</span> <span class="hljs-number">3.14</span>
+<span class="hljs-title function_">scientific</span> <span class="hljs-operator">=</span> <span class="hljs-number">1.5e-3</span>
+<span class="hljs-title function_">hex</span> <span class="hljs-operator">=</span> <span class="hljs-number">0xff</span>
+<span class="hljs-title function_">octal</span> <span class="hljs-operator">=</span> <span class="hljs-number">0o17</span>
+<span class="hljs-title function_">binary</span> <span class="hljs-operator">=</span> <span class="hljs-number">0b101</span>
+<span class="hljs-title function_">bytes</span> <span class="hljs-operator">=</span> <span class="hljs-number">0xs1234ab</span>
+range <span class="hljs-number">-1</span> <span class="hljs-number">+2</span>
+<span class="hljs-title function_">x</span> <span class="hljs-operator">=</span> a <span class="hljs-operator">+</span> <span class="hljs-number">1</span> <span class="hljs-operator">-</span> b

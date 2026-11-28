@@ -1,0 +1,21 @@
+<span class="hljs-keyword">use</span> <span class="hljs-type">List</span> map
+<span class="hljs-keyword">structural type</span> <span class="hljs-title class_">Optional</span> a <span class="hljs-operator">=</span> <span class="hljs-type">None</span> <span class="hljs-operator">|</span> <span class="hljs-type">Some</span> a
+<span class="hljs-keyword">unique type</span> <span class="hljs-title class_">Shape</span> <span class="hljs-operator">=</span> <span class="hljs-type">Circle</span> <span class="hljs-type">Float</span> <span class="hljs-operator">|</span> <span class="hljs-type">Square</span> <span class="hljs-type">Float</span>
+
+<span class="hljs-title function_">area</span> : <span class="hljs-type">Shape</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Float</span>
+<span class="hljs-title function_">area</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+  <span class="hljs-type">Circle</span> r <span class="hljs-operator">-&gt;</span> <span class="hljs-number">3.14</span> <span class="hljs-operator">*</span> r <span class="hljs-operator">*</span> r
+  <span class="hljs-type">Square</span> s <span class="hljs-operator">-&gt;</span> s <span class="hljs-operator">*</span> s
+
+<span class="hljs-title function_">go&#x27;</span> : <span class="hljs-type">Nat</span> <span class="hljs-operator">-&gt;</span>{<span class="hljs-type">IO</span>, <span class="hljs-type">Exception</span>} ()
+<span class="hljs-title function_">go&#x27;</span> n <span class="hljs-operator">=</span> <span class="hljs-keyword">do</span>
+  printLine (Nat.toText n)
+  <span class="hljs-keyword">if</span> n <span class="hljs-operator">&gt;</span> <span class="hljs-number">0</span> <span class="hljs-keyword">&amp;&amp;</span> <span class="hljs-literal">true</span> <span class="hljs-keyword">then</span> go&#x27; (n <span class="hljs-operator">-</span> <span class="hljs-number">1</span>) <span class="hljs-keyword">else</span> ()
+
+<span class="hljs-title function_">compare</span> : <span class="hljs-keyword">forall</span> a. a <span class="hljs-operator">-&gt;</span> a <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Boolean</span>
+<span class="hljs-title function_">compare</span> x y <span class="hljs-operator">=</span> <span class="hljs-keyword">match</span> (x, y) <span class="hljs-keyword">with</span>
+  (a, b) <span class="hljs-operator">|</span> a <span class="hljs-operator">===</span> b <span class="hljs-operator">-&gt;</span> <span class="hljs-literal">true</span>
+  _ <span class="hljs-operator">-&gt;</span> <span class="hljs-literal">false</span> <span class="hljs-keyword">||</span> <span class="hljs-literal">false</span>
+
+<span class="hljs-meta">&gt;</span> area (<span class="hljs-type">Circle</span> <span class="hljs-number">2.0</span>)
+<span class="hljs-meta">test&gt;</span> area.tests.square <span class="hljs-operator">=</span> check (area (<span class="hljs-type">Square</span> <span class="hljs-number">2.0</span>) <span class="hljs-operator">==</span> <span class="hljs-number">4.0</span>)

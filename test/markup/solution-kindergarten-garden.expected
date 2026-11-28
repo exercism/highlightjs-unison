@@ -1,0 +1,45 @@
+<span class="hljs-keyword">unique type</span> <span class="hljs-title class_">kindergartenGarden.Plant</span>
+  <span class="hljs-operator">=</span> <span class="hljs-type">Clover</span>
+  <span class="hljs-operator">|</span> <span class="hljs-type">Grass</span>
+  <span class="hljs-operator">|</span> <span class="hljs-type">Radishes</span>
+  <span class="hljs-operator">|</span> <span class="hljs-type">Violets</span>
+
+<span class="hljs-keyword">unique type</span> <span class="hljs-title class_">kindergartenGarden.Garden</span>
+  <span class="hljs-operator">=</span> <span class="hljs-type">Garden</span> (<span class="hljs-type">Map</span> <span class="hljs-type">Text</span> [<span class="hljs-type">kindergartenGarden.Plant</span>])
+
+<span class="hljs-comment">{{
+  Accepts a list of students&#x27; names and raw garden diagram and returns Garden type.
+}}</span>
+<span class="hljs-title function_">kindergartenGarden.garden</span> : [<span class="hljs-type">Text</span>] <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Text</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Garden</span>
+<span class="hljs-title function_">kindergartenGarden.garden</span> students plants <span class="hljs-operator">=</span>
+  rows <span class="hljs-operator">=</span> lines plants
+  (firstRow, lastRow) <span class="hljs-operator">=</span> (head rows, last rows)
+  processedPlants <span class="hljs-operator">=</span>
+    processRows (getOrElse <span class="hljs-string">&quot;&quot;</span> firstRow) (getOrElse <span class="hljs-string">&quot;&quot;</span> lastRow)
+  <span class="hljs-type">Garden</span> (zip students processedPlants <span class="hljs-operator">|&gt;</span> fromList)
+
+<span class="hljs-comment">{{
+  Accepts student&#x27;s name and Garden and returns list of plants.
+}}</span>
+<span class="hljs-title function_">kindergartenGarden.lookupPlants</span> : <span class="hljs-type">Text</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Garden</span> <span class="hljs-operator">-&gt;</span> [<span class="hljs-type">Plant</span>]
+<span class="hljs-title function_">kindergartenGarden.lookupPlants</span> student garden <span class="hljs-operator">=</span>
+  (<span class="hljs-type">Garden</span> cups) <span class="hljs-operator">=</span> garden
+  cups
+    <span class="hljs-operator">|&gt;</span> Map.get student
+    <span class="hljs-operator">|&gt;</span> Optional.getOrElse []
+
+<span class="hljs-title function_">kindergartenGarden.toPlant</span> : <span class="hljs-type">Char</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Plant</span>
+<span class="hljs-title function_">kindergartenGarden.toPlant</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+  <span class="hljs-string">?C</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Clover</span>
+  <span class="hljs-string">?G</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Grass</span>
+  <span class="hljs-string">?R</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Radishes</span>
+  <span class="hljs-string">?V</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Violets</span>
+  _ <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Grass</span>
+
+<span class="hljs-title function_">kindergartenGarden.processRows</span> : <span class="hljs-type">Text</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Text</span> <span class="hljs-operator">-&gt;</span> [[<span class="hljs-type">Plant</span>]]
+<span class="hljs-title function_">kindergartenGarden.processRows</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+  <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-string">&quot;&quot;</span> <span class="hljs-operator">-&gt;</span> []
+  row1, row2 <span class="hljs-operator">-&gt;</span> <span class="hljs-keyword">match</span> (toCharList row1, toCharList row2) <span class="hljs-keyword">with</span>
+                  ([x, y] <span class="hljs-operator">++</span> xs, [n, m] <span class="hljs-operator">++</span> ns) <span class="hljs-operator">-&gt;</span>
+                    (map toPlant [x, y, n, m]) <span class="hljs-operator">+:</span> processRows (fromCharList xs) (fromCharList ns)
+                  _ <span class="hljs-operator">-&gt;</span> []

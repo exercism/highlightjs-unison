@@ -1,0 +1,10 @@
+<span class="hljs-comment">-- A line comment</span>
+<span class="hljs-title function_">x</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span> <span class="hljs-comment">-- a trailing comment</span>
+<span class="hljs-comment">{- A block comment
+   <span class="hljs-comment">{- that nests -}</span>
+   over lines -}</span>
+<span class="hljs-title function_">y</span> <span class="hljs-operator">=</span> <span class="hljs-number">2</span>
+<span class="hljs-comment">---
+Everything after this line is ignored.
+foo = bar
+</span>

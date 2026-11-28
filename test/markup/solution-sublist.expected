@@ -1,0 +1,10 @@
+<span class="hljs-keyword">unique type</span> <span class="hljs-title class_">SublistType</span> <span class="hljs-operator">=</span> <span class="hljs-type">Equal</span> <span class="hljs-operator">|</span> <span class="hljs-type">Sublist</span> <span class="hljs-operator">|</span> <span class="hljs-type">Superlist</span> <span class="hljs-operator">|</span> <span class="hljs-type">Unequal</span>
+
+<span class="hljs-comment">{{ determine if the first argument, <span class="hljs-code">`listOne`</span>,  is a sublist of <span class="hljs-code">`listTwo`</span>, a superlist of <span class="hljs-code">`listTwo`</span> or equal to <span class="hljs-code">`listTwo`</span> }}</span>
+<span class="hljs-title function_">sublist</span> : [a] <span class="hljs-operator">-&gt;</span> [a] <span class="hljs-operator">-&gt;</span> <span class="hljs-type">SublistType</span>
+<span class="hljs-title function_">sublist</span> listOne listTwo <span class="hljs-operator">=</span>
+  powerSliced <span class="hljs-operator">=</span> List.powerslice listTwo
+  <span class="hljs-keyword">if</span> listOne <span class="hljs-operator">===</span> listTwo <span class="hljs-keyword">then</span> <span class="hljs-type">Equal</span> <span class="hljs-keyword">else</span>
+  <span class="hljs-keyword">if</span> List.contains listOne powerSliced <span class="hljs-keyword">then</span> <span class="hljs-type">Sublist</span> <span class="hljs-keyword">else</span>
+  <span class="hljs-keyword">if</span> List.contains listTwo (List.powerslice listOne) <span class="hljs-keyword">then</span> <span class="hljs-type">Superlist</span> <span class="hljs-keyword">else</span>
+  <span class="hljs-type">Unequal</span>

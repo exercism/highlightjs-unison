@@ -1,0 +1,24 @@
+{{
+  # Key-value stores
+
+  {type KVStore} is an ability. See {KVStore.get} and {{ a nested doc }}.
+
+  Text can be *bold*, _italic_ or ~~struck~~, and code can be ``x + 1``,
+  ''raw'' or `inline`.
+
+  @typecheck ```
+  KVStore.modify : (v -> v) -> k ->{KVStore k v} ()
+  ```
+
+  ```
+  KVStore.modify (x -> x + 1)
+  ```
+
+  ``` raw
+  not highlighted
+  ```
+
+  @signature{KVStore.get} and @source{type KVStore}
+}}
+unique ability KVStore a b where
+  get : a ->{KVStore a b} Optional b

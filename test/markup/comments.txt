@@ -1,0 +1,9 @@
+-- A line comment
+x = 1 -- a trailing comment
+{- A block comment
+   {- that nests -}
+   over lines -}
+y = 2
+---
+Everything after this line is ignored.
+foo = bar

@@ -1,0 +1,9 @@
+greeting = "Hello, \"world\"!"
+newline = ?\n
+space = ?\s
+letter = ?a
+star = ?*
+poem = """
+  Roses are red
+  "quoted" text
+  """

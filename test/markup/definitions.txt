@@ -1,0 +1,21 @@
+use List map
+structural type Optional a = None | Some a
+unique type Shape = Circle Float | Square Float
+
+area : Shape -> Float
+area = cases
+  Circle r -> 3.14 * r * r
+  Square s -> s * s
+
+go' : Nat ->{IO, Exception} ()
+go' n = do
+  printLine (Nat.toText n)
+  if n > 0 && true then go' (n - 1) else ()
+
+compare : forall a. a -> a -> Boolean
+compare x y = match (x, y) with
+  (a, b) | a === b -> true
+  _ -> false || false
+
+> area (Circle 2.0)
+test> area.tests.square = check (area (Square 2.0) == 4.0)

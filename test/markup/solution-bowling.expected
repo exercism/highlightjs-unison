@@ -1,0 +1,112 @@
+<span class="hljs-keyword">use</span> <span class="hljs-type">Either</span> <span class="hljs-type">Right</span> <span class="hljs-type">Left</span>
+
+<span class="hljs-keyword">unique type</span> <span class="hljs-title class_">Error</span> <span class="hljs-operator">=</span> <span class="hljs-type">Error</span> <span class="hljs-type">Text</span>
+
+<span class="hljs-keyword">unique ability</span> <span class="hljs-title class_">Tape</span> a <span class="hljs-keyword">where</span>
+  <span class="hljs-title function_">extract</span> : a
+  <span class="hljs-title function_">left</span> : <span class="hljs-type">Optional</span> a
+  <span class="hljs-title function_">right</span> : <span class="hljs-type">Optional</span> a
+
+<span class="hljs-title function_">Tape.run.impl</span> : [<span class="hljs-type">Optional</span> a] <span class="hljs-operator">-&gt;</span> a <span class="hljs-operator">-&gt;</span> [<span class="hljs-type">Optional</span> a] <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Request</span> {<span class="hljs-type">Tape</span> a, g } r <span class="hljs-operator">-&gt;</span> {g, <span class="hljs-type">Throw</span> <span class="hljs-type">Error</span>} (r, [a])
+<span class="hljs-title function_">Tape.run.impl</span> lefts current rights <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+    {Tape.extract <span class="hljs-operator">-&gt;</span> resume} <span class="hljs-operator">-&gt;</span>
+      <span class="hljs-keyword">handle</span> resume current <span class="hljs-keyword">with</span> run.impl lefts current rights
+    {Tape.left <span class="hljs-operator">-&gt;</span> resume} <span class="hljs-operator">-&gt;</span>
+      maybeLeft <span class="hljs-operator">=</span> List.last lefts <span class="hljs-operator">|&gt;</span> Optional.flatMap id
+      <span class="hljs-keyword">match</span> maybeLeft <span class="hljs-keyword">with</span>
+        <span class="hljs-type">Some</span> newCurrent <span class="hljs-operator">-&gt;</span>
+          leftVal <span class="hljs-operator">=</span> List.dropLast lefts
+          <span class="hljs-keyword">handle</span> resume (<span class="hljs-type">Some</span> newCurrent) <span class="hljs-keyword">with</span> run.impl leftVal newCurrent ((<span class="hljs-type">Some</span> current) List.<span class="hljs-operator">+:</span> rights)
+        <span class="hljs-type">None</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-keyword">handle</span> resume <span class="hljs-type">None</span> <span class="hljs-keyword">with</span> run.impl lefts current rights
+    {Tape.right <span class="hljs-operator">-&gt;</span> resume } <span class="hljs-operator">-&gt;</span>
+      maybeRight <span class="hljs-operator">=</span> List.head rights <span class="hljs-operator">|&gt;</span> Optional.flatMap id
+      <span class="hljs-keyword">match</span> maybeRight <span class="hljs-keyword">with</span>
+        <span class="hljs-type">Some</span> newCurrent <span class="hljs-operator">-&gt;</span> <span class="hljs-keyword">handle</span> resume (<span class="hljs-type">Some</span> newCurrent) <span class="hljs-keyword">with</span> run.impl (lefts <span class="hljs-operator">:+</span> (<span class="hljs-type">Some</span> current)) newCurrent (List.drop <span class="hljs-number">1</span> rights)
+        <span class="hljs-type">None</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-keyword">handle</span> resume <span class="hljs-type">None</span> <span class="hljs-keyword">with</span> run.impl (lefts) current (rights)
+    {r} <span class="hljs-operator">-&gt;</span> (r, List.somes <span class="hljs-operator">&lt;|</span> ((lefts <span class="hljs-operator">:+</span> (<span class="hljs-type">Some</span> current)) <span class="hljs-operator">++</span> rights))
+
+<span class="hljs-title function_">Tape.runWithList</span> : [a] <span class="hljs-operator">-&gt;</span> &#x27;{<span class="hljs-type">Tape</span> a, g} r <span class="hljs-operator">-&gt;</span> &#x27;{g, <span class="hljs-type">Throw</span> <span class="hljs-type">Error</span>} (r, [a])
+<span class="hljs-title function_">Tape.runWithList</span> ls tapeFunction _ <span class="hljs-operator">=</span>
+  <span class="hljs-keyword">use</span> <span class="hljs-type">List</span> <span class="hljs-operator">++</span>
+  res <span class="hljs-operator">=</span> List.head ls
+  <span class="hljs-keyword">match</span> res <span class="hljs-keyword">with</span>
+    <span class="hljs-type">Some</span> elem <span class="hljs-operator">-&gt;</span> <span class="hljs-keyword">handle</span> <span class="hljs-operator">!</span>tapeFunction <span class="hljs-keyword">with</span> Tape.run.impl [] (elem) ((List.drop <span class="hljs-number">1</span> ls) <span class="hljs-operator">|&gt;</span> List.map <span class="hljs-type">Some</span> )
+    <span class="hljs-type">None</span> <span class="hljs-operator">-&gt;</span> Throw.throw (<span class="hljs-type">Error</span> <span class="hljs-string">&quot;Score cannot be taken until the end of the game&quot;</span>)
+
+<span class="hljs-title function_">Tape.run</span> : [a] <span class="hljs-operator">-&gt;</span> &#x27;{<span class="hljs-type">Tape</span> a, g} r <span class="hljs-operator">-&gt;</span> &#x27;{g, <span class="hljs-type">Throw</span> <span class="hljs-type">Error</span>} (r)
+<span class="hljs-title function_">Tape.run</span> ls tapeFunction _ <span class="hljs-operator">=</span>
+  <span class="hljs-operator">!</span>(Tape.runWithList ls tapeFunction) <span class="hljs-operator">|&gt;</span> at1
+
+<span class="hljs-title function_">score</span> : [<span class="hljs-type">Nat</span>] <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Either</span> <span class="hljs-type">Error</span> <span class="hljs-type">Nat</span>
+<span class="hljs-title function_">score</span> rolls <span class="hljs-operator">=</span>
+  res <span class="hljs-operator">=</span> Tape.run rolls calculateFrame
+  finished <span class="hljs-operator">=</span> &#x27;(isFinished <span class="hljs-operator">!</span>res)
+  Throw.toEither finished <span class="hljs-operator">|&gt;</span> mapRight at2
+
+<span class="hljs-title function_">isFinished</span> : ([<span class="hljs-type">Frame</span>], <span class="hljs-type">Nat</span>) <span class="hljs-operator">-&gt;</span> {<span class="hljs-type">Throw</span> <span class="hljs-type">Error</span>} ([<span class="hljs-type">Frame</span>], <span class="hljs-type">Nat</span>)
+<span class="hljs-title function_">isFinished</span> tuple <span class="hljs-operator">=</span>
+  (frames, score) <span class="hljs-operator">=</span> tuple
+  <span class="hljs-keyword">if</span> List.size frames <span class="hljs-operator">!=</span> <span class="hljs-number">10</span> <span class="hljs-keyword">then</span> throw (<span class="hljs-type">Error</span> <span class="hljs-string">&quot;Score cannot be taken until the end of the game&quot;</span>) <span class="hljs-keyword">else</span> tuple
+
+<span class="hljs-title function_">calculateFrame</span> : &#x27;{<span class="hljs-type">Tape</span> <span class="hljs-type">Nat</span>, <span class="hljs-type">Throw</span> <span class="hljs-type">Error</span>} ([<span class="hljs-type">Frame</span>], <span class="hljs-type">Nat</span>)
+<span class="hljs-title function_">calculateFrame</span> _ <span class="hljs-operator">=</span>
+
+  <span class="hljs-title function_">go</span> : <span class="hljs-type">Nat</span> <span class="hljs-operator">-&gt;</span> [<span class="hljs-type">Frame</span>] <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Nat</span> <span class="hljs-operator">-&gt;</span> {<span class="hljs-type">Tape</span> <span class="hljs-type">Nat</span>, <span class="hljs-type">Throw</span> <span class="hljs-type">Error</span> } ([<span class="hljs-type">Frame</span>], <span class="hljs-type">Nat</span>)
+  go currentFrame framesSoFar currentScore <span class="hljs-operator">=</span>
+    currentRoll <span class="hljs-operator">=</span> Tape.extract
+    maybeNext <span class="hljs-operator">=</span> Tape.right
+    <span class="hljs-keyword">match</span> (currentRoll, maybeNext) <span class="hljs-keyword">with</span>
+      (<span class="hljs-number">10</span>, (<span class="hljs-type">Some</span> next) ) <span class="hljs-operator">|</span> currentFrame <span class="hljs-operator">===</span> <span class="hljs-number">10</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-comment">-- 10th frame strike</span>
+        <span class="hljs-keyword">if</span> isSome Tape.right <span class="hljs-keyword">then</span>
+          final <span class="hljs-operator">=</span> Tape.extract
+          lastFrames <span class="hljs-operator">=</span> [<span class="hljs-number">10</span>, next, final]
+          total <span class="hljs-operator">=</span> currentScore <span class="hljs-operator">+</span> (sum lastFrames)
+          (framesSoFar <span class="hljs-operator">:+</span> (<span class="hljs-type">Frame</span> <span class="hljs-number">10</span> lastFrames), total)
+        <span class="hljs-keyword">else</span>
+          throw <span class="hljs-operator">&lt;|</span> <span class="hljs-type">Error</span> <span class="hljs-string">&quot;Score cannot be taken until the end of the game&quot;</span>
+      (roll, (<span class="hljs-type">Some</span> next) ) <span class="hljs-operator">|</span> currentFrame <span class="hljs-operator">===</span> <span class="hljs-number">10</span> <span class="hljs-keyword">&amp;&amp;</span> (roll <span class="hljs-operator">+</span> next <span class="hljs-operator">===</span> <span class="hljs-number">10</span>) <span class="hljs-operator">-&gt;</span> <span class="hljs-comment">-- 10th frame spare</span>
+        <span class="hljs-keyword">if</span> isSome Tape.right <span class="hljs-keyword">then</span>
+          final <span class="hljs-operator">=</span> Tape.extract
+          lastFrames <span class="hljs-operator">=</span> [roll, next, final]
+          total <span class="hljs-operator">=</span> currentScore <span class="hljs-operator">+</span> (sum lastFrames)
+          (framesSoFar <span class="hljs-operator">:+</span> (<span class="hljs-type">Frame</span> <span class="hljs-number">10</span> lastFrames), total)
+        <span class="hljs-keyword">else</span>
+          throw <span class="hljs-operator">&lt;|</span> <span class="hljs-type">Error</span> <span class="hljs-string">&quot;Score cannot be taken until the end of the game&quot;</span>
+      (<span class="hljs-number">10</span>, <span class="hljs-type">Some</span> next) <span class="hljs-operator">-&gt;</span> <span class="hljs-comment">-- Strike</span>
+        completeFrame <span class="hljs-operator">=</span> <span class="hljs-type">Frame</span> currentFrame [<span class="hljs-number">10</span>]
+        strikeScore <span class="hljs-operator">=</span> <span class="hljs-operator">!</span>Strike.calculate <span class="hljs-operator">+</span> <span class="hljs-number">10</span>
+        go (currentFrame <span class="hljs-operator">+</span> <span class="hljs-number">1</span>) (framesSoFar <span class="hljs-operator">:+</span> completeFrame) (currentScore <span class="hljs-operator">+</span> strikeScore)
+      (roll, <span class="hljs-type">Some</span> next) <span class="hljs-operator">|</span> roll <span class="hljs-operator">+</span> next <span class="hljs-operator">===</span> <span class="hljs-number">10</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-comment">-- Spare</span>
+        completeFrame <span class="hljs-operator">=</span> <span class="hljs-type">Frame</span> currentFrame [roll, next]
+        spareScore <span class="hljs-operator">=</span> <span class="hljs-operator">!</span>Spare.calculate <span class="hljs-operator">+</span> <span class="hljs-number">10</span>
+        ignore Tape.right
+        go (currentFrame <span class="hljs-operator">+</span> <span class="hljs-number">1</span>) (framesSoFar <span class="hljs-operator">:+</span> completeFrame) (currentScore <span class="hljs-operator">+</span> spareScore)
+      (roll, <span class="hljs-type">Some</span> next) <span class="hljs-operator">|</span> (roll <span class="hljs-operator">+</span> next Nat.<span class="hljs-operator">&gt;</span> <span class="hljs-number">10</span>) <span class="hljs-keyword">||</span> (roll Nat.<span class="hljs-operator">&gt;</span> <span class="hljs-number">10</span>) <span class="hljs-operator">-&gt;</span> <span class="hljs-comment">-- validate pin set</span>
+        Throw.throw (<span class="hljs-type">Error</span> <span class="hljs-string">&quot;Pin count exceeds pins on the lane&quot;</span>)
+      (roll, <span class="hljs-type">Some</span> next) <span class="hljs-operator">-&gt;</span>
+        completeFrame <span class="hljs-operator">=</span> <span class="hljs-type">Frame</span> currentFrame [roll, next]
+        ignore Tape.right
+        go (currentFrame <span class="hljs-operator">+</span> <span class="hljs-number">1</span>) (framesSoFar <span class="hljs-operator">:+</span> completeFrame) (currentScore <span class="hljs-operator">+</span> roll <span class="hljs-operator">+</span> next)
+      (roll, <span class="hljs-type">None</span>) <span class="hljs-operator">-&gt;</span>
+        (framesSoFar, currentScore)
+
+  go <span class="hljs-number">1</span> [] <span class="hljs-number">0</span>
+
+<span class="hljs-title function_">Strike.calculate</span> : &#x27;{<span class="hljs-type">Tape</span> <span class="hljs-type">Nat</span>} <span class="hljs-type">Nat</span>
+<span class="hljs-title function_">Strike.calculate</span> _ <span class="hljs-operator">=</span>
+  first <span class="hljs-operator">=</span> Tape.extract
+  ignore Tape.right
+  second <span class="hljs-operator">=</span> Tape.extract
+  total <span class="hljs-operator">=</span> first <span class="hljs-operator">+</span> second
+  ignore Tape.left
+  total
+
+<span class="hljs-title function_">Spare.calculate</span> : &#x27;{<span class="hljs-type">Tape</span> <span class="hljs-type">Nat</span>} <span class="hljs-type">Nat</span>
+<span class="hljs-title function_">Spare.calculate</span> _ <span class="hljs-operator">=</span>
+  ignore Tape.right
+  first <span class="hljs-operator">=</span> Tape.extract
+  ignore Tape.left
+  first
+
+<span class="hljs-comment">{{ Represents a frame with a turn number a list for the rolls in the turn }}</span>
+<span class="hljs-keyword">unique type</span> <span class="hljs-title class_">Frame</span> <span class="hljs-operator">=</span> <span class="hljs-type">Frame</span> <span class="hljs-type">Nat</span> [<span class="hljs-type">Nat</span>]

@@ -1,0 +1,87 @@
+<span class="hljs-title function_">minesweeper.annotate</span> : [<span class="hljs-type">Text</span>] <span class="hljs-operator">-&gt;</span> [<span class="hljs-type">Text</span>]
+<span class="hljs-title function_">minesweeper.annotate</span> board <span class="hljs-operator">=</span>
+  boardHeight <span class="hljs-operator">=</span> size board <span class="hljs-operator">|&gt;</span> toInt
+  boardWidth <span class="hljs-operator">=</span> List.head board <span class="hljs-operator">|&gt;</span> Optional.getOrElse <span class="hljs-string">&quot;&quot;</span> <span class="hljs-operator">|&gt;</span> Text.size <span class="hljs-operator">|&gt;</span> toInt
+  neighbours <span class="hljs-operator">=</span>
+    board
+      <span class="hljs-operator">|&gt;</span> findBoardMines
+      <span class="hljs-operator">|&gt;</span> map (coordinates <span class="hljs-operator">-&gt;</span> getNeighbours coordinates boardWidth boardHeight)
+      <span class="hljs-operator">|&gt;</span> join
+  coordinatesMap <span class="hljs-operator">=</span> createCoordinatesMap neighbours
+  annotateBoard board coordinatesMap
+
+<span class="hljs-title function_">minesweeper.directions</span> : [(<span class="hljs-type">Int</span>, <span class="hljs-type">Int</span>)]
+<span class="hljs-title function_">minesweeper.directions</span> <span class="hljs-operator">=</span>
+  <span class="hljs-keyword">use</span> <span class="hljs-type">Int</span> range
+  range <span class="hljs-number">-1</span> <span class="hljs-number">+2</span>
+    <span class="hljs-operator">|&gt;</span> map (n <span class="hljs-operator">-&gt;</span> zip (fill <span class="hljs-number">3</span> n) (range <span class="hljs-number">-1</span> <span class="hljs-number">+2</span>))
+    <span class="hljs-operator">|&gt;</span> join
+    <span class="hljs-operator">|&gt;</span> filter (p <span class="hljs-operator">-&gt;</span> (at1 p, at2 p) <span class="hljs-operator">!==</span> (<span class="hljs-number">+0</span>, <span class="hljs-number">+0</span>))
+
+<span class="hljs-title function_">minesweeper.natToDigit</span> : <span class="hljs-type">Nat</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Char</span>
+<span class="hljs-title function_">minesweeper.natToDigit</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+  n <span class="hljs-operator">|</span> (n <span class="hljs-operator">&gt;=</span> <span class="hljs-number">0</span>) <span class="hljs-keyword">&amp;&amp;</span> (n <span class="hljs-operator">&lt;=</span> <span class="hljs-number">9</span>) <span class="hljs-operator">-&gt;</span> Char.fromNat (<span class="hljs-number">48</span> <span class="hljs-operator">+</span> n) <span class="hljs-operator">|&gt;</span> Optional.getOrElse <span class="hljs-string">?\s</span>
+  _ <span class="hljs-operator">-&gt;</span> <span class="hljs-string">?\s</span>
+
+<span class="hljs-title function_">minesweeper.getNeighbours</span> : (<span class="hljs-type">Int</span>, <span class="hljs-type">Int</span>) <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Int</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Int</span> <span class="hljs-operator">-&gt;</span> [(<span class="hljs-type">Int</span>, <span class="hljs-type">Int</span>)]
+<span class="hljs-title function_">minesweeper.getNeighbours</span> coordinates width height <span class="hljs-operator">=</span>
+  addCoordinates coords1 coords2 <span class="hljs-operator">=</span>
+    <span class="hljs-keyword">use</span> <span class="hljs-type">Int</span> <span class="hljs-operator">+</span>
+    (r1, c1) <span class="hljs-operator">=</span> coords1
+    (r2, c2) <span class="hljs-operator">=</span> coords2
+    (r1 <span class="hljs-operator">+</span> r2, c1 <span class="hljs-operator">+</span> c2)
+  isOnBoard w h coords <span class="hljs-operator">=</span>
+    (r, c) <span class="hljs-operator">=</span> coords
+    (r <span class="hljs-operator">&gt;=</span> <span class="hljs-number">+0</span>) <span class="hljs-keyword">&amp;&amp;</span> (r <span class="hljs-operator">&lt;</span> h) <span class="hljs-keyword">&amp;&amp;</span> (c <span class="hljs-operator">&gt;=</span> <span class="hljs-number">+0</span>) <span class="hljs-keyword">&amp;&amp;</span> (c <span class="hljs-operator">&lt;</span> w)
+  directions
+    <span class="hljs-operator">|&gt;</span> map (addCoordinates coordinates)
+    <span class="hljs-operator">|&gt;</span> filter (isOnBoard width height)
+
+<span class="hljs-title function_">minesweeper.createCoordinatesMap</span> : [(<span class="hljs-type">Int</span>, <span class="hljs-type">Int</span>)] <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Map</span> (<span class="hljs-type">Int</span>, <span class="hljs-type">Int</span>) <span class="hljs-type">Nat</span>
+<span class="hljs-title function_">minesweeper.createCoordinatesMap</span> coordinates <span class="hljs-operator">=</span>
+  incrementFrequency <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+    <span class="hljs-type">Some</span> old <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Some</span> (old <span class="hljs-operator">+</span> <span class="hljs-number">1</span>)
+    _ <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Some</span> <span class="hljs-number">1</span>
+  coordinates
+    <span class="hljs-operator">|&gt;</span> List.foldLeft (acc coord <span class="hljs-operator">-&gt;</span> Map.alter incrementFrequency coord acc) Map.empty
+
+<span class="hljs-title function_">minesweeper.findRowMines</span> : <span class="hljs-type">Int</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Text</span> <span class="hljs-operator">-&gt;</span> [(<span class="hljs-type">Int</span>, <span class="hljs-type">Int</span>)]
+<span class="hljs-title function_">minesweeper.findRowMines</span> rowNumber row <span class="hljs-operator">=</span>
+  <span class="hljs-keyword">use</span> <span class="hljs-type">Int</span> range
+  isMine <span class="hljs-operator">=</span> at2 <span class="hljs-operator">&gt;&gt;</span> (<span class="hljs-operator">==</span>) <span class="hljs-string">?*</span>
+  row
+    <span class="hljs-operator">|&gt;</span> toCharList
+    <span class="hljs-operator">|&gt;</span> zip (range <span class="hljs-number">+0</span> (size row <span class="hljs-operator">|&gt;</span> toInt))
+    <span class="hljs-operator">|&gt;</span> filter isMine
+    <span class="hljs-operator">|&gt;</span> map (p <span class="hljs-operator">-&gt;</span> (rowNumber, at1 p))
+
+<span class="hljs-title function_">minesweeper.findBoardMines</span> : [<span class="hljs-type">Text</span>] <span class="hljs-operator">-&gt;</span> [(<span class="hljs-type">Int</span>, <span class="hljs-type">Int</span>)]
+<span class="hljs-title function_">minesweeper.findBoardMines</span> board <span class="hljs-operator">=</span>
+  <span class="hljs-keyword">use</span> <span class="hljs-type">Int</span> range
+  board
+    <span class="hljs-operator">|&gt;</span> zip (range <span class="hljs-number">+0</span> (size board <span class="hljs-operator">|&gt;</span> toInt))
+    <span class="hljs-operator">|&gt;</span> map (uncurry findRowMines)
+    <span class="hljs-operator">|&gt;</span> join
+
+<span class="hljs-title function_">minesweeper.annotateRow</span> : <span class="hljs-type">Int</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Text</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Map</span> (<span class="hljs-type">Int</span>, <span class="hljs-type">Int</span>) <span class="hljs-type">Nat</span> <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Text</span>
+<span class="hljs-title function_">minesweeper.annotateRow</span> rowNumber row coordinatesMap <span class="hljs-operator">=</span>
+  <span class="hljs-keyword">use</span> <span class="hljs-type">Int</span> range
+  populateTile indexedTile <span class="hljs-operator">=</span>
+    (colNumber, value) <span class="hljs-operator">=</span> indexedTile
+    <span class="hljs-keyword">match</span> value <span class="hljs-keyword">with</span>
+      <span class="hljs-string">?*</span> <span class="hljs-operator">-&gt;</span> value
+      _ <span class="hljs-operator">-&gt;</span> <span class="hljs-keyword">match</span> Map.get (rowNumber, colNumber) coordinatesMap <span class="hljs-keyword">with</span>
+             <span class="hljs-type">Some</span> val <span class="hljs-operator">-&gt;</span> natToDigit val
+             <span class="hljs-type">None</span> <span class="hljs-operator">-&gt;</span> value
+  row
+    <span class="hljs-operator">|&gt;</span> toCharList
+    <span class="hljs-operator">|&gt;</span> zip (range <span class="hljs-number">+0</span> (size row <span class="hljs-operator">|&gt;</span> toInt))
+    <span class="hljs-operator">|&gt;</span> map populateTile
+    <span class="hljs-operator">|&gt;</span> fromCharList
+
+<span class="hljs-title function_">minesweeper.annotateBoard</span> : [<span class="hljs-type">Text</span>] <span class="hljs-operator">-&gt;</span> <span class="hljs-type">Map</span> (<span class="hljs-type">Int</span>, <span class="hljs-type">Int</span>) <span class="hljs-type">Nat</span> <span class="hljs-operator">-&gt;</span> [<span class="hljs-type">Text</span>]
+<span class="hljs-title function_">minesweeper.annotateBoard</span> board coordinatesMap <span class="hljs-operator">=</span>
+  <span class="hljs-keyword">use</span> <span class="hljs-type">Int</span> range
+  board
+    <span class="hljs-operator">|&gt;</span> zip (range <span class="hljs-number">+0</span> (size board <span class="hljs-operator">|&gt;</span> toInt))
+    <span class="hljs-operator">|&gt;</span> map (p <span class="hljs-operator">-&gt;</span> (uncurry annotateRow p) coordinatesMap)

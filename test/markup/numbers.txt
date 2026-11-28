@@ -1,0 +1,11 @@
+nat = 42
+int = +42
+negative = -7
+float = 3.14
+scientific = 1.5e-3
+hex = 0xff
+octal = 0o17
+binary = 0b101
+bytes = 0xs1234ab
+range -1 +2
+x = a + 1 - b

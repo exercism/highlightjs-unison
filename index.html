@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unison playground</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  </head>
+  <body>
+    <pre><code class="language-unison">{{
+  # Key-value stores
+
+  {type KVStore} is an ability. See {KVStore.get} and {{ a nested doc }}.
+
+  Text can be *bold*, _italic_ or ~~struck~~, and code can be ``x + 1``,
+  ''raw'' or `inline`.
+
+  @typecheck ```
+  KVStore.modify : (v -&gt; v) -&gt; k -&gt;{KVStore k v} ()
+  ```
+
+  ```
+  KVStore.modify (x -&gt; x + 1)
+  ```
+
+  ``` raw
+  not highlighted
+  ```
+
+  @signature{KVStore.get} and @source{type KVStore}
+}}
+unique ability KVStore a b where
+  get : a -&gt;{KVStore a b} Optional b
+
+use List map
+structural type Optional a = None | Some a
+unique type Shape = Circle Float | Square Float
+
+area : Shape -&gt; Float
+area = cases
+  Circle r -&gt; 3.14 * r * r
+  Square s -&gt; s * s
+
+go' : Nat -&gt;{IO, Exception} ()
+go' n = do
+  printLine (Nat.toText n)
+  if n &gt; 0 &amp;&amp; true then go' (n - 1) else ()
+
+compare : forall a. a -&gt; a -&gt; Boolean
+compare x y = match (x, y) with
+  (a, b) | a === b -&gt; true
+  _ -&gt; false || false
+
+&gt; area (Circle 2.0)
+test&gt; area.tests.square = check (area (Square 2.0) == 4.0)
+
+nat = 42
+int = +42
+negative = -7
+float = 3.14
+scientific = 1.5e-3
+hex = 0xff
+octal = 0o17
+binary = 0b101
+bytes = 0xs1234ab
+range -1 +2
+x = a + 1 - b
+</code></pre>
+    <script type="module">
+      import hljsDefineUnison from "./src/unison.ts";
+      hljs.registerLanguage("unison", hljsDefineUnison);
+      hljs.highlightAll();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,47 @@
+<span class="hljs-comment">{{
+  <span class="hljs-doctag">{type KVStore}</span> is an ability that models a key-value store.
+
+<span class="hljs-section">  # Example</span>
+
+  @typecheck```<span class="language-unison">
+  <span class="hljs-title function_">KVStore.modify</span> : (v <span class="hljs-operator">-&gt;</span> v) <span class="hljs-operator">-&gt;</span> k <span class="hljs-operator">-&gt;</span>{<span class="hljs-type">KVStore</span> k v} ()
+  KVStore.modify f k <span class="hljs-operator">=</span> 
+    KVStore.put (f KVStore.get)
+</span>  ```
+
+  ```<span class="language-unison">
+  KVStore.modify (x <span class="hljs-operator">-&gt;</span> x <span class="hljs-operator">+</span> <span class="hljs-number">1</span>)
+</span>  ```
+}}</span>
+<span class="hljs-keyword">unique ability</span> <span class="hljs-title class_">KVStore</span> a b <span class="hljs-keyword">where</span>
+  <span class="hljs-title function_">get</span> : a <span class="hljs-operator">-&gt;</span>{<span class="hljs-type">KVStore</span> a b} <span class="hljs-type">Optional</span> b
+  <span class="hljs-title function_">put</span> : a <span class="hljs-operator">-&gt;</span> b <span class="hljs-operator">-&gt;</span>{<span class="hljs-type">KVStore</span> a b} ()
+
+<span class="hljs-comment">{{ Adds a couple of key-value pairs to the <span class="hljs-doctag">{KVStore}</span> and
+   Reads them back. }}</span>
+<span class="hljs-title function_">myProgram</span> : &#x27;{<span class="hljs-type">KVStore</span> <span class="hljs-type">Nat</span> <span class="hljs-type">Nat</span>} <span class="hljs-type">Text</span>
+<span class="hljs-title function_">myProgram</span> _ <span class="hljs-operator">=</span>
+  <span class="hljs-keyword">use</span> <span class="hljs-type">KVStore</span> put
+  put <span class="hljs-number">3</span> <span class="hljs-number">4</span>
+  put <span class="hljs-number">5</span> <span class="hljs-number">6</span>
+  maybeFour <span class="hljs-operator">=</span> KVStore.get <span class="hljs-number">3</span>
+  Optional.map Nat.toText maybeFour
+    <span class="hljs-operator">|&gt;</span> Optional.getOrElse <span class="hljs-string">&quot;nothing here&quot;</span>
+
+<span class="hljs-comment">{{ An in-memory key-value store that implements the <span class="hljs-doctag">{type KVStore}</span> ability.
+   
+   ``<span class="language-unison">inMemory p</span>`` runs the computation <span class="hljs-code">&#x27;&#x27;p&#x27;&#x27;</span>, starting with an empty <span class="hljs-doctag">{type Map}</span>
+   as the store.
+}}</span>
+<span class="hljs-title function_">inMemory</span> : &#x27;{g, <span class="hljs-type">KVStore</span> a b} r <span class="hljs-operator">-&gt;</span>{g} r
+<span class="hljs-title function_">inMemory</span> keyValueInteractions <span class="hljs-operator">=</span>
+  <span class="hljs-title function_">impl</span> : <span class="hljs-type">Map</span> a b <span class="hljs-operator">-&gt;</span> <span class="hljs-type">abilities.Request</span> {<span class="hljs-type">KVStore</span> a b} r <span class="hljs-operator">-&gt;</span> r
+  impl map <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+    { pure }                          <span class="hljs-operator">-&gt;</span> pure
+    {KVStore.get key <span class="hljs-operator">-&gt;</span> resume}       <span class="hljs-operator">-&gt;</span>
+      <span class="hljs-keyword">handle</span> resume (Map.get key map) <span class="hljs-keyword">with</span> impl map
+    {KVStore.put key value <span class="hljs-operator">-&gt;</span> resume} <span class="hljs-operator">-&gt;</span>
+      updatedMap <span class="hljs-operator">=</span> Map.insert key value map
+      <span class="hljs-keyword">handle</span> <span class="hljs-operator">!</span>resume <span class="hljs-keyword">with</span> impl updatedMap
+  <span class="hljs-keyword">handle</span> <span class="hljs-operator">!</span>keyValueInteractions <span class="hljs-keyword">with</span> impl Map.empty
+

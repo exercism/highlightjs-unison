@@ -1,0 +1,24 @@
+<span class="hljs-comment">{{
+<span class="hljs-section">  # Key-value stores</span>
+
+  <span class="hljs-doctag">{type KVStore}</span> is an ability. See <span class="hljs-doctag">{KVStore.get}</span> and <span class="hljs-comment">{{ a nested doc }}</span>.
+
+  Text can be <span class="hljs-strong">*bold*</span>, <span class="hljs-emphasis">_italic_</span> or <span class="hljs-deletion">~~struck~~</span>, and code can be ``<span class="language-unison">x <span class="hljs-operator">+</span> <span class="hljs-number">1</span></span>``,
+  <span class="hljs-code">&#x27;&#x27;raw&#x27;&#x27;</span> or <span class="hljs-code">`inline`</span>.
+
+  @typecheck ```<span class="language-unison">
+  <span class="hljs-title function_">KVStore.modify</span> : (v <span class="hljs-operator">-&gt;</span> v) <span class="hljs-operator">-&gt;</span> k <span class="hljs-operator">-&gt;</span>{<span class="hljs-type">KVStore</span> k v} ()
+</span>  ```
+
+  ```<span class="language-unison">
+  KVStore.modify (x <span class="hljs-operator">-&gt;</span> x <span class="hljs-operator">+</span> <span class="hljs-number">1</span>)
+</span>  ```
+
+<span class="hljs-code">  ``` raw
+  not highlighted
+  ```</span>
+
+  <span class="hljs-doctag">@signature{</span><span class="language-unison">KVStore.get</span><span class="hljs-doctag">}</span> and <span class="hljs-doctag">@source{</span><span class="language-unison"><span class="hljs-keyword">type</span> <span class="hljs-title class_">KVStore</span></span><span class="hljs-doctag">}</span>
+}}</span>
+<span class="hljs-keyword">unique ability</span> <span class="hljs-title class_">KVStore</span> a b <span class="hljs-keyword">where</span>
+  <span class="hljs-title function_">get</span> : a <span class="hljs-operator">-&gt;</span>{<span class="hljs-type">KVStore</span> a b} <span class="hljs-type">Optional</span> b

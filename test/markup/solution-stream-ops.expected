@@ -1,0 +1,53 @@
+<span class="hljs-keyword">ability</span> <span class="hljs-title class_">MyStream</span> a <span class="hljs-keyword">where</span> emit <span class="hljs-operator">:</span> a <span class="hljs-operator">-&gt;</span> {<span class="hljs-type">MyStream</span> a} ()
+
+<span class="hljs-title function_">MyStream.fromList</span> : [a] <span class="hljs-operator">-&gt;</span> &#x27;{<span class="hljs-type">MyStream</span> a} ()
+<span class="hljs-title function_">MyStream.fromList</span> list <span class="hljs-operator">=</span> &#x27;<span class="hljs-keyword">let</span>
+  ignore (List.map MyStream.emit list)
+
+<span class="hljs-title function_">MyStream.toList</span> : &#x27;{g, <span class="hljs-type">MyStream</span> a} r <span class="hljs-operator">-&gt;</span> &#x27;{g} [a]
+<span class="hljs-title function_">MyStream.toList</span> streamFunction <span class="hljs-operator">=</span> &#x27;<span class="hljs-keyword">let</span>
+  at1 <span class="hljs-operator">!</span>(toListWithResult streamFunction)
+
+<span class="hljs-title function_">MyStream.toListWithResult</span> : &#x27;{g, <span class="hljs-type">MyStream</span> a} r <span class="hljs-operator">-&gt;</span> &#x27;{g} ([a], r)
+<span class="hljs-title function_">MyStream.toListWithResult</span> streamFunction <span class="hljs-operator">=</span> &#x27;<span class="hljs-keyword">let</span>
+  go list <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+    {pure} <span class="hljs-operator">-&gt;</span> (list,pure)
+    {MyStream.emit a <span class="hljs-operator">-&gt;</span> resume } <span class="hljs-operator">-&gt;</span> <span class="hljs-keyword">handle</span> resume () <span class="hljs-keyword">with</span> go (list List.<span class="hljs-operator">:+</span> a )
+  <span class="hljs-keyword">handle</span> <span class="hljs-operator">!</span>streamFunction <span class="hljs-keyword">with</span> go []
+
+<span class="hljs-title function_">MyStream.ignore</span> : &#x27;{g, <span class="hljs-type">MyStream</span> a} r <span class="hljs-operator">-&gt;</span>{g} r
+<span class="hljs-title function_">MyStream.ignore</span> streamFunction <span class="hljs-operator">=</span>
+  go <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+      { r }                <span class="hljs-operator">-&gt;</span> r
+      {MyStream.emit _ <span class="hljs-operator">-&gt;</span> k} <span class="hljs-operator">-&gt;</span> <span class="hljs-keyword">handle</span> <span class="hljs-operator">!</span>k <span class="hljs-keyword">with</span> go
+  <span class="hljs-keyword">handle</span> <span class="hljs-operator">!</span>streamFunction <span class="hljs-keyword">with</span> go
+
+<span class="hljs-title function_">MyStream.filter</span> : (a <span class="hljs-operator">-&gt;</span>{g} <span class="hljs-type">Boolean</span>) <span class="hljs-operator">-&gt;</span> &#x27;{g, <span class="hljs-type">MyStream</span> a} r <span class="hljs-operator">-&gt;</span> &#x27;{g, <span class="hljs-type">MyStream</span> a} r
+<span class="hljs-title function_">MyStream.filter</span> predicate streamFunction <span class="hljs-operator">=</span> &#x27;<span class="hljs-keyword">let</span>
+  <span class="hljs-title function_">go</span> : <span class="hljs-type">Request</span> (<span class="hljs-type">MyStream</span> a) r  <span class="hljs-operator">-&gt;</span> {g, <span class="hljs-type">MyStream</span> a} r
+  go <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+      { r }                <span class="hljs-operator">-&gt;</span> r
+      {MyStream.emit a <span class="hljs-operator">-&gt;</span> resume} <span class="hljs-operator">-&gt;</span>
+        <span class="hljs-keyword">if</span> predicate a <span class="hljs-keyword">then</span>
+          MyStream.emit a
+          <span class="hljs-keyword">handle</span> resume () <span class="hljs-keyword">with</span> go
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">handle</span> resume () <span class="hljs-keyword">with</span> go
+  <span class="hljs-keyword">handle</span> <span class="hljs-operator">!</span>streamFunction <span class="hljs-keyword">with</span> go
+
+<span class="hljs-title function_">MyStream.map</span> : (a <span class="hljs-operator">-&gt;</span>{g} b) <span class="hljs-operator">-&gt;</span> &#x27;{g, <span class="hljs-type">MyStream</span> a} r <span class="hljs-operator">-&gt;</span> &#x27;{g, <span class="hljs-type">MyStream</span> b} r
+<span class="hljs-title function_">MyStream.map</span> f streamFunction <span class="hljs-operator">=</span> &#x27;<span class="hljs-keyword">let</span>
+  go <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+      { r }                <span class="hljs-operator">-&gt;</span> r
+      {MyStream.emit a <span class="hljs-operator">-&gt;</span> resume} <span class="hljs-operator">-&gt;</span>
+        MyStream.emit (f a)
+        <span class="hljs-keyword">handle</span> resume () <span class="hljs-keyword">with</span> go
+  <span class="hljs-keyword">handle</span> <span class="hljs-operator">!</span>streamFunction <span class="hljs-keyword">with</span> go
+
+<span class="hljs-title function_">MyStream.flatMap</span> : (a <span class="hljs-operator">-&gt;</span>{e, <span class="hljs-type">MyStream</span> b} r) <span class="hljs-operator">-&gt;</span> &#x27;{e, <span class="hljs-type">MyStream</span> a} r <span class="hljs-operator">-&gt;</span> &#x27;{e, <span class="hljs-type">MyStream</span> b} r
+<span class="hljs-title function_">MyStream.flatMap</span> f streamFunction <span class="hljs-operator">=</span> &#x27;<span class="hljs-keyword">let</span>
+  go <span class="hljs-operator">=</span> <span class="hljs-keyword">cases</span>
+      { r }                <span class="hljs-operator">-&gt;</span> r
+      {MyStream.emit a <span class="hljs-operator">-&gt;</span> resume} <span class="hljs-operator">-&gt;</span>
+        ignore (f a)
+        <span class="hljs-keyword">handle</span> resume () <span class="hljs-keyword">with</span> go
+  <span class="hljs-keyword">handle</span> <span class="hljs-operator">!</span>streamFunction <span class="hljs-keyword">with</span> go

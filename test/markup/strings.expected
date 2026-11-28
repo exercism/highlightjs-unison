@@ -1,0 +1,9 @@
+<span class="hljs-title function_">greeting</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;Hello, \&quot;world\&quot;!&quot;</span>
+<span class="hljs-title function_">newline</span> <span class="hljs-operator">=</span> <span class="hljs-string">?\n</span>
+<span class="hljs-title function_">space</span> <span class="hljs-operator">=</span> <span class="hljs-string">?\s</span>
+<span class="hljs-title function_">letter</span> <span class="hljs-operator">=</span> <span class="hljs-string">?a</span>
+<span class="hljs-title function_">star</span> <span class="hljs-operator">=</span> <span class="hljs-string">?*</span>
+<span class="hljs-title function_">poem</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;&quot;
+  Roses are red
+  &quot;quoted&quot; text
+  &quot;&quot;&quot;</span>
