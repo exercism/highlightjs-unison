@@ -1,6 +1,6 @@
 {
   "name": "@exercism/highlightjs-unison",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Unison language support for Highlight.js",
   "license": "MIT",
   "author": "Exercism",
